@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Interview</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    #chat { border: 1px solid #ccc; padding: 10px; height: 400px; overflow-y: auto; }
+    input { width: 70%; padding: 10px; }
+    button { padding: 10px; }
+    .user { color: blue; }
+    .ai { color: green; }
+  </style>
+</head>
+<body>
+
+<h2>🎤 AI Interview</h2>
+
+<div id="chat"></div>
+
+<br>
+
+<input id="msg" placeholder="Type your answer..." />
+<button onclick="send()">Send</button>
+
+<script>
+const session_id = "user123";  // you can randomize later
+
+// Start interview
+async function start() {
+  const res = await fetch("http://127.0.0.1:8000/interview/start", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ session_id })
+  });
+
+  const data = await res.json();
+  addMessage("AI", data.question);
+}
+
+// Send answer
+async function send() {
+  const input = document.getElementById("msg");
+  const message = input.value;
+
+  if (!message) return;
+
+  addMessage("You", message);
+  input.value = "";
+
+  const res = await fetch("http://127.0.0.1:8000/interview/answer", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({
+      session_id,
+      user_input: message
+    })
+  });
+
+  const data = await res.json();
+  addMessage("AI", data.response);
+}
+
+// Display messages
+function addMessage(sender, text) {
+  const chat = document.getElementById("chat");
+
+  const p = document.createElement("p");
+  p.innerHTML = `<b class="${sender === 'AI' ? 'ai' : 'user'}">${sender}:</b> ${text}`;
+
+  chat.appendChild(p);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+// Start automatically
+start();
+</script>
+
+</body>
+</html>
